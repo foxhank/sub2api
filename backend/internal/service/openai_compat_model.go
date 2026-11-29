@@ -136,7 +136,12 @@ func openAICompatAnthropicReasoningEffort(req *apicompat.AnthropicRequest, upstr
 	if convertedEffort == "none" {
 		return convertedEffort
 	}
-	if req == nil || req.OutputConfig == nil {
+	if req == nil || req.OutputConfig == nil || strings.TrimSpace(req.OutputConfig.Effort) == "" {
+		// Without a client preference the bridge sends medium. DeepSeek's scale
+		// is low/high/max and has no medium, so send DeepSeek's default instead.
+		if convertedEffort == "medium" && isDeepSeekCodexModel(upstreamModel) {
+			return deepSeekDefaultReasoningEffort
+		}
 		return convertedEffort
 	}
 	if NormalizeMaxReasoningEffort(req.OutputConfig.Effort) != "max" {
