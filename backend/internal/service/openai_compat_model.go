@@ -147,9 +147,6 @@ func openAICompatAnthropicReasoningEffort(req *apicompat.AnthropicRequest, upstr
 	if NormalizeMaxReasoningEffort(req.OutputConfig.Effort) != "max" {
 		return convertedEffort
 	}
-	if NormalizeMaxReasoningEffort(req.OutputConfig.Effort) != "max" {
-		return convertedEffort
-	}
 	if normalized := normalizeOpenAIReasoningEffortForModel("max", upstreamModel); normalized != "" {
 		return normalized
 	}
