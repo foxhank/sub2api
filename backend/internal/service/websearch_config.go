@@ -20,11 +20,11 @@ type WebSearchEmulationConfig struct {
 	Providers []WebSearchProviderConfig `json:"providers"`
 }
 
-// WebSearchProviderConfig describes a single search provider (Brave or Tavily).
+// WebSearchProviderConfig describes a single search provider (Brave, Tavily or Exa).
 // Multiple entries of the same type are allowed (e.g. several Tavily keys for
 // load balancing); quota counters are tracked per API key.
 type WebSearchProviderConfig struct {
-	Type             string `json:"type"`                    // websearch.ProviderTypeBrave | Tavily
+	Type             string `json:"type"`                    // websearch.ProviderTypeBrave | Tavily | Exa
 	APIKey           string `json:"api_key,omitempty"`       // secret — omitted in API responses
 	APIKeyConfigured bool   `json:"api_key_configured"`      // read-only mask
 	QuotaLimit       *int64 `json:"quota_limit"`             // nil = unlimited, >0 = limited
@@ -42,6 +42,7 @@ const maxWebSearchProviders = 20
 var validProviderTypes = map[string]bool{
 	websearch.ProviderTypeBrave:  true,
 	websearch.ProviderTypeTavily: true,
+	websearch.ProviderTypeExa:    true,
 }
 
 func validateWebSearchConfig(cfg *WebSearchEmulationConfig) error {
