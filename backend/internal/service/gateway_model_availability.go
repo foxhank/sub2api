@@ -81,7 +81,7 @@ func (s *GatewayService) DiagnoseModelAvailabilityForPlatform(
 	useMixed := platform == PlatformAnthropic || platform == PlatformGemini
 	platforms := []string{platform}
 	if useMixed {
-		platforms = append(platforms, PlatformAntigravity)
+		platforms = mixedSchedulingEligiblePlatforms(platform)
 	}
 
 	queryGroupID := groupID
@@ -112,7 +112,7 @@ func (s *GatewayService) DiagnoseModelAvailabilityForPlatform(
 	// the pool-level hint must be omitted rather than inflated by a cooling peer.
 	hasUncooledCandidate := false
 	for i := range accounts {
-		if useMixed && accounts[i].Platform == PlatformAntigravity && !accounts[i].IsMixedSchedulingEnabled() {
+		if useMixed && !isMixedSchedulingCandidate(&accounts[i], platform) {
 			continue
 		}
 		diag.HasAccountsInPool = true

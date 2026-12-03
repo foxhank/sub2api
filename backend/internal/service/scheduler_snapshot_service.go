@@ -1575,7 +1575,7 @@ func (s *SchedulerSnapshotService) loadAccountsFromDB(ctx context.Context, bucke
 	}
 	platforms := []string{bucket.Platform}
 	if useMixed {
-		platforms = append(platforms, PlatformAntigravity)
+		platforms = mixedSchedulingEligiblePlatforms(bucket.Platform)
 	}
 	// Cache the configured pool, as model availability does. Time-based blocks
 	// must be checked on each read so expiry needs no write or outbox event.
@@ -1585,7 +1585,7 @@ func (s *SchedulerSnapshotService) loadAccountsFromDB(ctx context.Context, bucke
 	}
 	filtered := make([]Account, 0, len(accounts))
 	for _, acc := range accounts {
-		if acc.Platform == PlatformAntigravity && !acc.IsMixedSchedulingEnabled() {
+		if !isMixedSchedulingCandidate(&acc, bucket.Platform) {
 			continue
 		}
 		filtered = append(filtered, acc)

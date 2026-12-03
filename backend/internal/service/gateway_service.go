@@ -1507,17 +1507,30 @@ func (s *GatewayService) DoGrokNativeResponsesJSON(ctx context.Context, account 
 	return respBytes, nil
 }
 
-// mixedListingAccountAllowed mirrors the mixed-scheduling rule in
-// GeminiMessagesCompatService.listSchedulableAccountsOnce: a gemini group may be
-// served by antigravity accounts, so model listing must consider them too.
+// mixedListingAccountAllowed mirrors the mixed-scheduling rules of the request
+// path: a gemini group may be served by antigravity accounts (gemini compat
+// service), and an anthropic group may be served by openai accounts through the
+// ForwardAsAnthropic protocol bridge, so model listing must consider them too.
 func mixedListingAccountAllowed(groupPlatform string, account *Account) bool {
-	return groupPlatform == PlatformGemini && account.IsMixedSchedulingEnabled()
+	switch groupPlatform {
+	case PlatformGemini:
+		return account.Platform == PlatformAntigravity && account.IsMixedSchedulingEnabled()
+	case PlatformAnthropic:
+		return account.Platform == PlatformOpenAI && account.IsMixedSchedulingEnabled()
+	default:
+		return false
+	}
 }
 
 // mixedListingModelAllowed limits what a mixed-scheduling account may advertise
-// on the group's platform: only gemini-* wire IDs are meaningful on a gemini group.
+// on the group's platform: only gemini-* wire IDs are meaningful on a gemini
+// group, while an openai mixed account serves any of its mapping keys on an
+// anthropic group via protocol conversion.
 func mixedListingModelAllowed(groupPlatform, model string) bool {
-	return groupPlatform == PlatformGemini && isAntigravityGeminiModel(model)
+	if groupPlatform == PlatformGemini {
+		return isAntigravityGeminiModel(model)
+	}
+	return groupPlatform == PlatformAnthropic
 }
 
 func (s *GatewayService) listModelCatalogAccounts(ctx context.Context, groupID *int64) ([]Account, error) {
