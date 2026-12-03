@@ -26,6 +26,7 @@ func TestGatewayService_selectAccountWithMixedScheduling_OpenAIJoinsAnthropicPoo
 		{
 			ID:          1,
 			Platform:    PlatformAnthropic,
+			Type:        AccountTypeAPIKey,
 			Priority:    1,
 			Status:      StatusActive,
 			Schedulable: true,
@@ -62,6 +63,7 @@ func TestGatewayService_selectAccountWithMixedScheduling_OpenAIWithoutMixedExclu
 		{
 			ID:          1,
 			Platform:    PlatformAnthropic,
+			Type:        AccountTypeAPIKey,
 			Priority:    2,
 			Status:      StatusActive,
 			Schedulable: true,
@@ -92,6 +94,7 @@ func TestGatewayService_selectAccountWithMixedScheduling_OpenAIStickySessionHit(
 		{
 			ID:          1,
 			Platform:    PlatformAnthropic,
+			Type:        AccountTypeAPIKey,
 			Priority:    1,
 			Status:      StatusActive,
 			Schedulable: true,
@@ -125,6 +128,7 @@ func TestGatewayService_selectAccountWithMixedScheduling_OpenAIStickyWithoutMixe
 		{
 			ID:          1,
 			Platform:    PlatformAnthropic,
+			Type:        AccountTypeAPIKey,
 			Priority:    2,
 			Status:      StatusActive,
 			Schedulable: true,

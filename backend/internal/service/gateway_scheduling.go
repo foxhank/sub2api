@@ -1012,24 +1012,32 @@ func (s *GatewayService) resolvePlatform(ctx context.Context, groupID *int64, gr
 }
 
 // mixedSchedulingEligiblePlatforms 返回在混合调度模式下应查询的平台列表。
-// anthropic/gemini 请求会同时查询 antigravity 和 openai 账号池——后者通过
-// extra.mixed_scheduling 开启跨平台协议转换（详见 IsMixedSchedulingEnabled）。
+// anthropic 请求会同时查询 antigravity 和 openai 账号池——后者通过
+// extra.mixed_scheduling 开启跨平台协议转换（详见 IsMixedSchedulingEnabled）；
+// gemini 请求只并入 antigravity，因为 gemini 请求路径没有 openai 桥接。
 // 返回值始终包含请求平台本身。
 func mixedSchedulingEligiblePlatforms(platform string) []string {
-	if platform == PlatformAnthropic || platform == PlatformGemini {
+	if platform == PlatformAnthropic {
 		return []string{platform, PlatformAntigravity, PlatformOpenAI}
+	}
+	if platform == PlatformGemini {
+		return []string{platform, PlatformAntigravity}
 	}
 	return []string{platform}
 }
 
 // isMixedSchedulingCandidate 判断异平台账号是否满足混合调度参与条件。
-// 同平台账号始终参与；antigravity/openai 账号需显式启用 mixed_scheduling。
+// 同平台账号始终参与；antigravity/openai 账号需显式启用 mixed_scheduling，
+// 且 openai 账号只在 anthropic 请求中可作为混排候选（协议桥接仅覆盖 anthropic）。
 func isMixedSchedulingCandidate(account *Account, platform string) bool {
 	if account == nil {
 		return false
 	}
 	if account.Platform == platform {
 		return true
+	}
+	if platform == PlatformGemini && account.Platform == PlatformOpenAI {
+		return false
 	}
 	return account.IsMixedSchedulingEnabled()
 }
@@ -2370,14 +2378,14 @@ func (s *GatewayService) selectAccountWithMixedScheduling(ctx context.Context, g
 				fmt.Sprintf("Privacy not set, required by group [%s]", schedGroup.Name))
 			continue
 		}
-			// 过滤：原生平台直接通过，antigravity/openai 需要启用混合调度
-			if !isMixedSchedulingCandidate(acc, nativePlatform) {
-				continue
-			}
-			if requestedModel != "" && !s.isModelSupportedByAccountWithContext(ctx, acc, requestedModel) {
-				continue
-			}
-			if needsUpstreamCheck && s.isUpstreamModelRestrictedByChannel(ctx, *groupID, acc, requestedModel) {
+		// 过滤：原生平台直接通过，antigravity/openai 需要启用混合调度
+		if !isMixedSchedulingCandidate(acc, nativePlatform) {
+			continue
+		}
+		if requestedModel != "" && !s.isModelSupportedByAccountWithContext(ctx, acc, requestedModel) {
+			continue
+		}
+		if needsUpstreamCheck && s.isUpstreamModelRestrictedByChannel(ctx, *groupID, acc, requestedModel) {
 			continue
 		}
 		if !s.isAccountSchedulableForModelSelection(ctx, acc, requestedModel) {
