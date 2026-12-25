@@ -1756,6 +1756,8 @@ func (s *OpenAIGatewayService) handleNonStreamingResponse(ctx context.Context, r
 			return nil, fmt.Errorf("convert Grok compact response: %w", err)
 		}
 	}
+	// 本地压缩桥：中转上游对总结回合的普通回答改写为单 compaction 输出项。
+	body = maybeSynthesizeOpenAILocalCompactItem(c, body)
 
 	usageValue, usageOK := extractOpenAIUsageFromJSONBytes(body)
 	if !usageOK {
@@ -1871,6 +1873,9 @@ func (s *OpenAIGatewayService) handleSSEToJSON(resp *http.Response, c *gin.Conte
 		}
 		finalResponse = supplementCompactionItemFromSSE(c, finalResponse, bodyText)
 		body = finalResponse
+		// 本地压缩桥：聚合后的普通回答（reasoning/message）改写为单 compaction
+		// 输出项，覆盖中转上游无视 stream=false 仍按 SSE 应答的形态。
+		body = maybeSynthesizeOpenAILocalCompactItem(c, body)
 		if originalModel != mappedModel {
 			body = s.replaceModelInResponseBody(body, mappedModel, originalModel)
 		}

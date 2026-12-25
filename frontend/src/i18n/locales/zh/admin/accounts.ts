@@ -875,13 +875,13 @@ export default {
         codexImageToolBadgeBlock: '客户端图片工具已移除',
         compactMode: 'Compact 模式',
         compactModeDesc:
-          '控制本账号在 /responses/compact 调度中的参与方式。Auto 跟随探测结果，Force On 强制允许，Force Off 强制排除。',
+          '控制本账号处理 Codex 会话压缩的方式。OAuth 真 Codex 上游始终原生直通远程压缩；API Key 中转默认由网关本地压缩（Auto / Force Off），仅探测确认支持或 Force On 时原生直通。',
         compactModeAuto: '自动',
-        compactModeForceOn: '强制开启',
-        compactModeForceOff: '强制关闭',
+        compactModeForceOn: '强制开启（原生直通）',
+        compactModeForceOff: '强制关闭（本地压缩）',
         compactModelMapping: 'Compact 专属模型映射',
         compactModelMappingDesc:
-          '仅在 /responses/compact 请求中生效。当上游 compact 端点需要特殊 compact 模型时使用。',
+          '仅在会话压缩请求中生效（含本地压缩桥）。当上游 compact 需要特殊 compact 模型时使用。',
         compactSupported: '支持 Compact',
         compactUnsupported: '不支持 Compact',
         compactAuto: 'Compact Auto',

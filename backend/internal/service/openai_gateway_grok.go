@@ -66,11 +66,18 @@ func (s *OpenAIGatewayService) forwardGrokResponses(
 	setGrokResponsesClientToolMapping(c, clientToolMapping)
 	// OpenAI /responses/compact is not a native xAI endpoint. Convert it into a
 	// normal Grok Responses turn that asks for a structured summary, then map the
-	// reply back to an OpenAI compaction item on the way out.
-	if isOpenAIResponsesCompactPath(c) {
+	// reply back to an OpenAI compaction item on the way out. Native remote
+	// compaction v2 (bare /responses + compaction_trigger) is equally foreign to
+	// xAI, so both wire shapes bridge here; the path is promoted in lockstep so
+	// downstream compact gates (response synthesis, outcome logging) engage.
+	grokCompact := isOpenAIResponsesCompactPath(c) || HasCompactionTriggerInInput(patchedBody)
+	if grokCompact {
 		patchedBody, err = buildGrokCompactRequestBody(patchedBody)
 		if err != nil {
 			return nil, err
+		}
+		if !isOpenAIResponsesCompactPath(c) {
+			promoteOpenAICompactRequestPath(c)
 		}
 	}
 	// Derive the identity from the request xAI will actually see. This makes

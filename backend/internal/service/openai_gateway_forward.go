@@ -110,6 +110,15 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
 			body = liteBody
 		}
 	}
+	// 本地压缩桥与信封回放必须先于 compactPath 读取：路径提升后标准管线与
+	// 透传分支共用同一条 compact 语义（compact 模型映射、unary 上游、SSE 桥）。
+	// 信封回放按自产 blob 前缀门控，对 OAuth 原生压缩与普通回合零影响。
+	if promotedBody, promoted := promoteOpenAICompactToLocalBridge(c, account, body); promoted {
+		body = promotedBody
+	}
+	if envelopeBody, envelopeChanged := convertOpenAILocalCompactEnvelopeInputs(body); envelopeChanged {
+		body = envelopeBody
+	}
 	wsDecision := s.getOpenAIWSProtocolResolver().Resolve(account)
 	// 仅允许 WS 入站请求走 WS 上游，避免出现 HTTP -> WS 协议混用。
 	wsDecision = resolveOpenAIWSDecisionByClientTransport(wsDecision, GetOpenAIClientTransport(c))

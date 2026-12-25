@@ -756,13 +756,13 @@ export default {
         codexImageToolBadgeBlock: 'Client image tools stripped',
         compactMode: 'Compact mode',
         compactModeDesc:
-          'Controls how this account participates in /responses/compact routing. Auto follows probe results, Force On always allows, Force Off always excludes.',
+          'Controls how Codex session compaction is handled for this account. OAuth (real Codex upstream) always uses native remote compaction; API-key relays default to gateway-local compaction (Auto / Force Off) and go native only when the probe confirms support or Force On is set.',
         compactModeAuto: 'Auto',
-        compactModeForceOn: 'Force On',
-        compactModeForceOff: 'Force Off',
+        compactModeForceOn: 'Force On (native)',
+        compactModeForceOff: 'Force Off (local)',
         compactModelMapping: 'Compact-only model mapping',
         compactModelMappingDesc:
-          'Only applies to /responses/compact. Use this when the upstream compact endpoint requires a special compact model.',
+          'Only applies to compaction requests, including the local compact bridge. Use this when the upstream compact requires a special compact model.',
         compactSupported: 'Compact supported',
         compactUnsupported: 'Compact unsupported',
         compactAuto: 'Compact Auto',

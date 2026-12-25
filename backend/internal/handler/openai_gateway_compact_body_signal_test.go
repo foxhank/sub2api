@@ -83,8 +83,11 @@ func TestNormalizeOpenAIResponsesCompactRequest_RemoteV2StaysOnResponses(t *test
 
 			_, seedExists := c.Get(service.OpenAICompactSessionSeedKeyForTest())
 			require.False(t, seedExists)
-			_, streamMarkerExists := c.Get(service.OpenAICompactClientStreamKeyForTest())
-			require.False(t, streamMarkerExists)
+			// 原生 v2 定义即 stream:true：标记客户端流式，使压缩 keepalive 与
+			// 本地压缩桥的 unary→SSE 桥在下游可用。
+			marked, streamMarkerExists := c.Get(service.OpenAICompactClientStreamKeyForTest())
+			require.True(t, streamMarkerExists)
+			require.Equal(t, true, marked)
 		})
 	}
 }

@@ -1078,6 +1078,9 @@ func (h *OpenAIGatewayHandler) normalizeOpenAIResponsesCompactRequest(c *gin.Con
 			body = normalized
 		}
 		if isOpenAIRemoteCompactionV2Request(body) {
+			// 原生 v2 定义即 stream:true：标记客户端流式，使压缩 keepalive 与
+			// unary→SSE 桥在下游转发链（含 apikey 本地压缩桥）可用。
+			service.MarkOpenAICompactClientStream(c)
 			return body, true
 		}
 		c.Request.URL.Path = strings.TrimRight(c.Request.URL.Path, "/") + "/compact"
